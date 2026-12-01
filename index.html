@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tipsplit: split the bill and tip</title>
+  <meta name="description" content="Split the bill and tip in seconds. Tip chips, rounding, tax, uneven splits and 35 currencies. Works offline, no account.">
+  <meta name="theme-color" content="#eda933" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1714" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Tipsplit">
+  <meta property="og:description" content="Split the bill and tip in seconds.">
+  <meta property="og:type" content="website">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tipsplit">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="receipt" id="receipt">
+
+      <header class="head">
+        <h1 class="store">Tipsplit</h1>
+        <p class="tagline">Split the bill and tip in seconds.</p>
+        <p class="stamp-line mono" aria-hidden="true"><span id="date"></span><span id="time"></span></p>
+      </header>
+
+      <hr class="rule">
+
+      <section class="field" aria-labelledby="billLabel">
+        <div class="field-row">
+          <label id="billLabel" for="bill" class="label">Bill amount</label>
+          <label class="currency">
+            <span class="sr-only">Currency</span>
+            <select id="currency"></select>
+          </label>
+        </div>
+        <div class="bill-box">
+          <span class="bill-sym mono" id="billSym" aria-hidden="true">$</span>
+          <input id="bill" class="bill mono" type="text" inputmode="decimal" autocomplete="off"
+                 enterkeyhint="done" placeholder="0.00" spellcheck="false">
+        </div>
+      </section>
+
+      <section class="field" aria-labelledby="tipLabel">
+        <div class="field-row">
+          <span id="tipLabel" class="label">Tip</span>
+          <span class="hint mono" id="tipHint"></span>
+        </div>
+        <div class="chips" id="chips" role="group" aria-labelledby="tipLabel"></div>
+        <div class="custom" id="customWrap" hidden>
+          <label for="customTip" class="sr-only">Custom tip percentage</label>
+          <input id="customTip" class="small-input mono" type="text" inputmode="decimal" autocomplete="off" placeholder="22">
+          <span class="suffix mono" aria-hidden="true">%</span>
+        </div>
+      </section>
+
+      <section class="field people-field">
+        <span class="label" id="peopleLabel">People</span>
+        <div class="stepper" role="group" aria-labelledby="peopleLabel">
+          <button type="button" class="step" id="minus" aria-label="One person fewer">&minus;</button>
+          <output id="people" class="people mono" aria-live="polite">2</output>
+          <button type="button" class="step" id="plus" aria-label="One person more">+</button>
+        </div>
+      </section>
+
+      <div class="perf" aria-hidden="true"></div>
+
+      <section class="result" aria-label="Result">
+        <div class="stamp" id="evenBox">
+          <p class="stamp-label">Each person pays</p>
+          <output class="each mono" id="each" aria-live="polite">$0.00</output>
+          <p class="stamp-note mono" id="eachNote">Enter the bill to start</p>
+        </div>
+
+        <div class="stamp" id="unevenBox" hidden>
+          <p class="stamp-label">Who pays what</p>
+          <ul class="shares mono" id="shares" aria-live="polite"></ul>
+          <p class="stamp-note warn" id="unevenWarn" hidden></p>
+        </div>
+
+        <dl class="lines mono" id="lines">
+          <div><dt>Bill</dt><dd id="lBill"></dd></div>
+          <div id="lTaxRow" hidden><dt id="lTaxLabel">Tax</dt><dd id="lTax"></dd></div>
+          <div><dt id="lTipLabel">Tip</dt><dd id="lTip"></dd></div>
+          <div class="total"><dt>Total</dt><dd id="lTotal"></dd></div>
+          <div id="lTipEachRow"><dt>Tip per person</dt><dd id="lTipEach"></dd></div>
+        </dl>
+
+        <dl class="lines mono rounded" id="roundBox" hidden>
+          <div><dt id="rLabel">Rounded up</dt><dd id="rEach"></dd></div>
+          <div><dt>Actually collected</dt><dd id="rTotal"></dd></div>
+          <div><dt>Effective tip</dt><dd id="rTip"></dd></div>
+        </dl>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="shareBtn" hidden>Share summary</button>
+          <button type="button" class="btn" id="copyBtn">Copy summary</button>
+          <button type="button" class="btn quiet" id="resetBtn">Reset</button>
+        </div>
+      </section>
+
+      <div class="perf" aria-hidden="true"></div>
+
+      <section class="extras" aria-label="Adjustments">
+        <div class="field">
+          <div class="field-row">
+            <label class="label" for="tax">Tax or service charge</label>
+            <span class="pct-box">
+              <input id="tax" class="small-input mono" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+              <span class="suffix mono" aria-hidden="true">%</span>
+            </span>
+          </div>
+          <div class="seg-row">
+            <span class="sub" id="taxModeLabel">Tip is calculated on</span>
+            <div class="seg" id="taxMode" role="group" aria-labelledby="taxModeLabel">
+              <button type="button" data-v="pre">Before tax</button>
+              <button type="button" data-v="post">After tax</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" id="roundLabel">Round each share up</span>
+          <div class="seg wide" id="rounding" role="group" aria-labelledby="roundLabel"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span class="label" id="unevenLabel">Split unevenly</span>
+            <button type="button" class="switch" id="unevenSwitch" role="switch" aria-checked="false" aria-labelledby="unevenLabel"><span></span></button>
+          </div>
+          <p class="sub">Give people extra shares or a fixed amount. Whatever is left is split among everyone else.</p>
+          <ol class="persons" id="persons" hidden></ol>
+          <button type="button" class="btn add" id="addPerson" hidden>Add person</button>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <div class="barcode" aria-hidden="true"></div>
+        <p class="mono">Thank you. Nothing here leaves your device.</p>
+      </footer>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
